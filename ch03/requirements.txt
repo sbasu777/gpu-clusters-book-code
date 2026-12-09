@@ -1,0 +1,11 @@
+# Installed inside nvcr.io/nvidia/pytorch:24.05-py3 (PyTorch 2.4, CUDA 12.4).
+# torch comes from the image; do not pip-install it over the top.
+transformers==4.41.2
+peft==0.11.1
+datasets==2.19.2
+accelerate==0.31.0
+bitsandbytes==0.43.1
+sentencepiece==0.2.0
+protobuf==4.25.3
+vllm==0.5.0.post1
+openai==1.35.3
