@@ -6,7 +6,8 @@
 #   3. nvidia-smi topo -m: NV18 (NV12) on every pair, no PXB/PHB/SYS
 #   4. dcgmi diag -r 3 passes
 #   5. all_reduce_perf at 1 GB hits the Table 4.3 target
-#   6. a 30-minute DDP fine-tune holds 40 to 50 percent MFU
+#   6. a 30-minute DDP fine-tune holds the tokens/s per GPU you recorded when
+#      the node was new (about 4,500 on H100 for the LoRA anchor run)
 #
 # Topology first: if that fails there is no point running diag, and if
 # bandwidth fails there is no point running training. Every output is saved

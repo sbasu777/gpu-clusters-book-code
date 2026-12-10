@@ -3,13 +3,14 @@
 #
 #   -b 1M -e 4G -f 2   message sizes 1 MB to 4 GB, doubling
 #   -g 8               all 8 GPUs in one process
-#   -d                 (optional) verify the result; catches silent corruption
-#   -c 0               (optional) skip warmup to see the cold path
+#   -c 1               the default: checks the result against a reference and
+#                      reports mismatches in the #wrong column
+#   -w 0               (optional) skip the warmup iterations to see cold-start behavior
 # Read the busbw column at 1 GB; grade it with check_busbw.py.
 set -euo pipefail
 
 NGPUS="${NGPUS:-8}"
-EXTRA="${EXTRA:-}"          # e.g. EXTRA="-d" or EXTRA="-c 0"
+EXTRA="${EXTRA:-}"          # e.g. EXTRA="-w 0"
 BIN=nccl-tests/build
 
 echo "### all_reduce_perf"

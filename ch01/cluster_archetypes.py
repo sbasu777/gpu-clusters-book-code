@@ -10,15 +10,15 @@ import argparse
 # Table 1.1: cluster size archetypes in the 2-to-64-GPU range.
 ARCHETYPES = [
     {"gpus": "1 to 2", "nodes": 1, "use": "Local development, model sandboxing, small inference",
-     "network": "PCIe and (if 2) NVLink bridge", "power_kw": "0.7 to 2"},
+     "network": "PCIe, plus an NVLink bridge on cards that support one", "power_kw": "0.7 to 2"},
     {"gpus": "4 to 8", "nodes": 1, "use": "Fine-tuning, single-node training, batch inference",
      "network": "NVLink within node", "power_kw": "3 to 14"},
     {"gpus": "16", "nodes": 2, "use": "Multi-node training of mid-sized models, larger fine-tunes",
      "network": "InfiniBand or RoCEv2 between nodes", "power_kw": "8 to 25"},
     {"gpus": "32", "nodes": 4, "use": "Pre-training small to mid models, scaled fine-tuning",
-     "network": "RDMA fabric, 2 to 8 leaf links", "power_kw": "16 to 50"},
-    {"gpus": "64", "nodes": 8, "use": "Real distributed training workload, edge of single-rack scale",
-     "network": "Top-of-rack RDMA fabric", "power_kw": "32 to 110"},
+     "network": "RDMA fabric on 1 leaf switch", "power_kw": "16 to 50"},
+    {"gpus": "64", "nodes": 8, "use": "Distributed training at the top of this book's range, the edge of a single leaf tier",
+     "network": "RDMA fabric on 1 or 2 leaf switches", "power_kw": "32 to 110"},
 ]
 
 # Whole-server draw for an 8-GPU node, in kW (Chapter 2, section 2.4, and Table 4.1 TDPs).
@@ -36,9 +36,9 @@ def rack_power_kw(nodes: int, gpu: str) -> tuple[float, float]:
 
 
 def print_table() -> None:
-    print(f"{'GPUs':<8}{'Nodes':<7}{'Network':<36}{'Power (kW)':<12}Typical use")
+    print(f"{'GPUs':<8}{'Nodes':<7}{'Network':<55}{'Power (kW)':<12}Typical use")
     for a in ARCHETYPES:
-        print(f"{a['gpus']:<8}{a['nodes']:<7}{a['network']:<36}{a['power_kw']:<12}{a['use']}")
+        print(f"{a['gpus']:<8}{a['nodes']:<7}{a['network']:<55}{a['power_kw']:<12}{a['use']}")
 
 
 if __name__ == "__main__":

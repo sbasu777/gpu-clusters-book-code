@@ -37,7 +37,7 @@ def test_topo_catastrophic_signature():
 def test_topo_partial_mesh_signature():
     partial = HEALTHY.replace("GPU3\tNV18\tNV18\tNV18\t X ", "GPU3\tNV12\tNV18\tNV18\t X ")
     problems = check_topo.check(check_topo.parse_matrix(partial), "NV18")
-    assert problems == ["GPU3->GPU0: NV12, expected NV18 (partial-mesh signature, dead lanes)"]
+    assert problems == ["GPU3->GPU0: NV12, expected NV18 (partial-fabric signature, dead lanes)"]
 
 
 def test_memory_budget_matches_chapter():

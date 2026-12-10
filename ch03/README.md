@@ -22,7 +22,7 @@ authorization error.
 | `dolly_filter.py` | 3.6 | Filters `databricks-dolly-15k` to the `closed_qa` category |
 | `05_finetune_mistral_lora.py` | 3.6, listing 3.8 | The LoRA fine-tune with the chapter's configuration: rank 16, alpha 32, dropout 0.05, all linear projections, BF16, gradient checkpointing, micro-batch 4, accumulation 4, sequence length 2,048, learning rate 2e-4 with a cosine schedule and 5 percent warmup, 8-bit Adam. Pass `--targets qv` for the cheaper query-and-value variant |
 | `06_merge_adapter.py` | 3.6, listing 3.8 | Folds the adapter into the base weights and saves the merged model that the serving engines load |
-| `07_serve_vllm.sh` | 3.7 | Starts vLLM's OpenAI-compatible server with the chapter's flags, for an environment that already has vLLM installed. The chapter itself starts vLLM from its own pinned container image (listing 3.9), which is the route to prefer |
+| `07_serve_vllm.sh` | 3.7, listing 3.9 | Serves the merged model from vLLM's own pinned container image with the chapter's flags. Run it on the host |
 | `08_bench_decode.py` | 3.7 | Measures prefill and decode tokens per second against the OpenAI-compatible endpoint at batch 1 and batch 32. Needs only Python and the `openai` package |
 | `decode_ceiling.py` | 3.7 | The derivation: 14 GB of weights against 3.35 TB/s is about 4 ms per token, a ceiling near 240 tokens per second |
 | `09_trtllm_build.sh` | 3.7 | Converts the merged model, builds a BF16 TensorRT-LLM engine, and serves it |
@@ -60,11 +60,7 @@ $ ./03_dcgmi_diag.sh
     --output outputs/mistral-7b-merged
 
 # Step 8: exit the lab container, then serve the merged model from vLLM's own image
-$ docker run --gpus all --ipc=host --rm -p 8000:8000 \
-    -v "$PWD/outputs/mistral-7b-merged":/model \
-    vllm/vllm-openai:v0.5.0.post1 \
-    --model /model --served-model-name mistral-7b-ft \
-    --max-model-len 4096 --gpu-memory-utilization 0.9
+$ ./07_serve_vllm.sh outputs/mistral-7b-merged
 
 # Step 9: measure decode throughput from a second terminal
 $ python 08_bench_decode.py

@@ -2,7 +2,7 @@
 # Chapter 4, section 4.2: the first thing to run on a new 8-GPU box.
 #
 # 1. Fabric Manager must be active and match the driver branch, or the
-#    NVSwitch domain never forms and topo -m shows the catastrophic-mesh
+#    NVSwitch domain never forms and topo -m shows the broken-fabric
 #    signature for no hardware reason.
 # 2. MIG must be disabled on every card, or the partitioned card sits out of the fabric.
 # 3. nvidia-smi nvlink -s must show 18 active links per GPU (12 on A100).

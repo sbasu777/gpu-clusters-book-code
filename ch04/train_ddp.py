@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Chapter 4, section 4.6.1: DDP on one 8-GPU node, the "sane single-node fine-tune".
 
-  Llama 3 8B, LoRA rank 16 on q_proj and v_proj, BF16, Adam (FP32 states),
-  sequence 4,096, micro-batch 8 per GPU, no accumulation, effective batch 64.
+  Mistral 7B v0.3, LoRA rank 16 and alpha 32 on all the linear projections,
+  BF16, AdamW (FP32 states), gradient checkpointing on, sequence 4,096,
+  micro-batch 8 per GPU, no accumulation, effective batch 64.
 
 Launch:  torchrun --standalone --nproc_per_node=8 train_ddp.py
-Expect:  40 to 50 percent MFU and ~4,500 tok/s per GPU on 8 H100 SXM5 with
-         NCCL 2.21 and NVLS enabled. 20 percent means a host, fabric, or
-         kernel problem.
+Expect:  around 4,500 tok/s per GPU on 8 H100 SXM5 with NCCL 2.21 and NVLS in
+         use, which the 6-FLOPs estimate in mfu.py puts at about 20 percent
+         MFU. Do not hold a LoRA run to the 40 percent threshold from chapter
+         1, which is for full-parameter training. Record your own tokens per
+         second and use that as the baseline.
 """
 import argparse
 
@@ -20,7 +23,7 @@ from _common import StepTimer, init_distributed, load_model_and_tokenizer, packe
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="meta-llama/Meta-Llama-3-8B")
+    p.add_argument("--model", default="mistralai/Mistral-7B-v0.3")
     p.add_argument("--gpu", default="h100")
     p.add_argument("--seq-len", type=int, default=4096)
     p.add_argument("--micro-batch", type=int, default=8)
@@ -60,7 +63,7 @@ def main() -> None:
             if step >= args.steps:
                 break
     if rank == 0:
-        model.module.save_pretrained("outputs/llama3-8b-lora-ddp")
+        model.module.save_pretrained("outputs/mistral-7b-lora-ddp")
     torch.distributed.destroy_process_group()
 
 

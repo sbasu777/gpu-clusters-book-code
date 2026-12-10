@@ -7,10 +7,11 @@ the default; reshard_after_forward=False on a module trades memory back for
 speed when you have headroom. Prefetch is on by default.
 
 Launch:  torchrun --standalone --nproc_per_node=8 train_fsdp2.py
-For a model that fits on one GPU (the LoRA 8B anchor) DDP is the right choice;
-this script exists so you can see FSDP's per-layer communication pattern on
-the same workload, and as the template for the 30B/70B full fine-tunes.
-Pass --full-finetune to drop LoRA and train every parameter.
+For a model that fits on one GPU (the LoRA 7B anchor) DDP is the right choice;
+this script exists so you can see FSDP's per-block communication pattern on
+the same workload, and as the template for full-parameter fine-tunes that do
+not fit on one GPU. Pass --full-finetune to drop LoRA and train every
+parameter. Needs PyTorch 2.6 or newer.
 """
 import argparse
 
@@ -24,7 +25,7 @@ from _common import StepTimer, init_distributed, load_model_and_tokenizer, packe
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="meta-llama/Meta-Llama-3-8B")
+    p.add_argument("--model", default="mistralai/Mistral-7B-v0.3")
     p.add_argument("--gpu", default="h100")
     p.add_argument("--seq-len", type=int, default=4096)
     p.add_argument("--micro-batch", type=int, default=8)

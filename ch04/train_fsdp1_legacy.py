@@ -15,14 +15,13 @@ from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
 from torch.distributed.fsdp import MixedPrecision, ShardingStrategy
 from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy
 from torch.utils.data import DataLoader, DistributedSampler, TensorDataset
-from transformers.models.llama.modeling_llama import LlamaDecoderLayer
 
 from _common import StepTimer, init_distributed, load_model_and_tokenizer, packed_dataset
 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="meta-llama/Meta-Llama-3-8B")
+    p.add_argument("--model", default="mistralai/Mistral-7B-v0.3")
     p.add_argument("--gpu", default="h100")
     p.add_argument("--seq-len", type=int, default=4096)
     p.add_argument("--micro-batch", type=int, default=8)
@@ -34,6 +33,7 @@ def main() -> None:
     rank, world, local_rank = init_distributed()
     model, tok = load_model_and_tokenizer(args.model, local_rank, args.rank, device_map=False)
     n_params = sum(x.numel() for x in model.parameters())
+    block_cls = type(model.base_model.model.model.layers[0])   # the decoder block class of whichever model was loaded
 
     mp = MixedPrecision(param_dtype=torch.bfloat16, reduce_dtype=torch.bfloat16)
     model = FSDP(model,
@@ -42,7 +42,7 @@ def main() -> None:
                  device_id=local_rank,
                  use_orig_params=True,
                  auto_wrap_policy=functools.partial(transformer_auto_wrap_policy,
-                                                    transformer_layer_cls={LlamaDecoderLayer}))
+                                                    transformer_layer_cls={block_cls}))
 
     opt = torch.optim.AdamW([x for x in model.parameters() if x.requires_grad], lr=args.lr)
     data = packed_dataset(tok, args.seq_len)

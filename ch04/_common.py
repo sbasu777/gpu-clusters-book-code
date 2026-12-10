@@ -10,7 +10,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from mfu import PEAK_BF16_TFLOPS, mfu
 
-QV_ONLY = ["q_proj", "v_proj"]   # the anchor configuration: rank 16 on q_proj and v_proj
+# The anchor configuration: rank 16 on all the linear projections in every block, as in chapter 3.
+ALL_LINEAR = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 
 def init_distributed() -> tuple[int, int, int]:
@@ -31,7 +32,7 @@ def load_model_and_tokenizer(name: str, local_rank: int, lora_rank: int, device_
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.enable_input_require_grads()
     model = get_peft_model(model, LoraConfig(r=lora_rank, lora_alpha=2 * lora_rank, lora_dropout=0.05,
-                                             target_modules=QV_ONLY, bias="none", task_type="CAUSAL_LM"))
+                                             target_modules=ALL_LINEAR, bias="none", task_type="CAUSAL_LM"))
     return model, tok
 
 

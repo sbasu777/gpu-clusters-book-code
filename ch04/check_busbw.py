@@ -5,11 +5,13 @@ Expected AllReduce busbw at 1 GB on a single 8-GPU node:
   A100 SXM4 (NVLink 3)   230 to 250 GB/s
   H100 SXM5 (NVLink 4)   470 to 490 GB/s   (NCCL 2.18: 380 to 410)
   H200 SXM5 (NVLink 4)   470 to 500 GB/s
-  L40S PCIe (no NVLink)   40 to  60 GB/s
+  L40S PCIe (no NVLink)   under 32 GB/s     (bounded by the PCIe Gen4 x16 link rate)
   B200 SXM  (NVLink 5)   850 to 950 GB/s
 
-Within 10 to 15 percent on the high side: healthy. 20 percent or more below
-the target: degraded, even if everything else looks fine.
+Within 10 percent of the target: healthy. More than 20 percent below it:
+degraded, even if everything else looks fine. L40S has no target range, only
+the 32 GB/s ceiling, so its result is reported and not graded: compare it
+with your own saved baseline.
 
 Usage: python3 check_busbw.py --gpu h100 all_reduce.txt
 """
@@ -18,8 +20,9 @@ import re
 import sys
 
 TARGETS = {  # (low, high) busbw GB/s at 1 GB
-    "a100": (230, 250), "h100": (470, 490), "h200": (470, 500), "l40s": (40, 60), "b200": (850, 950),
+    "a100": (230, 250), "h100": (470, 490), "h200": (470, 500), "b200": (850, 950),
 }
+CEILINGS = {"l40s": 32}  # no NVLink: busbw cannot exceed the PCIe Gen4 x16 rate, GB/s per direction
 
 
 def parse(text: str) -> list[tuple[int, float, float, int]]:
@@ -52,7 +55,7 @@ def grade(busbw: float, gpu: str) -> tuple[str, float]:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--gpu", default="h100", choices=sorted(TARGETS))
+    p.add_argument("--gpu", default="h100", choices=sorted(TARGETS) + sorted(CEILINGS))
     p.add_argument("--size", type=int, default=1 << 30, help="message size to grade (bytes), default 1 GB")
     p.add_argument("file", nargs="?")
     a = p.parse_args()
@@ -64,6 +67,10 @@ def main() -> int:
     if wrong:
         print(f"DATA CHECK FAILED: {wrong} wrong elements across the sweep (bad HBM or flaky NVSwitch)")
     row = min(rows, key=lambda r: abs(r[0] - a.size))
+    if a.gpu in CEILINGS:
+        print(f"{row[0]/2**30:.0f} GiB: algbw {row[1]:.1f}  busbw {row[2]:.1f} GB/s  "
+              f"(no NVLink; bounded by the PCIe rate of {CEILINGS[a.gpu]} GB/s) -> compare with your saved baseline")
+        return 1 if wrong else 0
     verdict, pct = grade(row[2], a.gpu)
     lo, hi = TARGETS[a.gpu]
     print(f"{row[0]/2**30:.0f} GiB: algbw {row[1]:.1f}  busbw {row[2]:.1f} GB/s  "

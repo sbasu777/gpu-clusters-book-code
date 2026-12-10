@@ -70,10 +70,8 @@ def test_nvlink_status_parse():
 
 
 def test_mfu_anchor_run():
-    # Sidebar: Llama 3 8B LoRA at ~4,500 tok/s/GPU on H100.
-    # Under the 6N-FLOPs-per-token convention that is 22 percent of 990 TFLOPs,
-    # not the 40 to 50 percent the sidebar states. Flagged for the manuscript.
-    m = mfu(4500, 8e9, PEAK_BF16_TFLOPS["h100"])
-    assert round(100 * m) == 22
-    # 40 to 50 percent at 6N would need roughly 8,000 to 10,000 tok/s/GPU.
-    assert 0.40 < mfu(9000, 8e9, PEAK_BF16_TFLOPS["h100"]) < 0.50
+    # Sidebar: Mistral 7B v0.3 (7.25B parameters) LoRA at ~4,500 tok/s/GPU on H100.
+    # Under the 6-FLOPs-per-parameter-per-token estimate that is about 20 percent
+    # of the 990 TFLOPS dense BF16 peak.
+    m = mfu(4500, 7.25e9, PEAK_BF16_TFLOPS["h100"])
+    assert round(100 * m) == 20

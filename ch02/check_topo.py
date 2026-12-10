@@ -48,9 +48,9 @@ def check(pairs: dict, expect: str) -> list[str]:
     problems = []
     for (a, b), link in sorted(pairs.items()):
         if link in NON_NVLINK:
-            problems.append(f"{a}->{b}: {link} (NVSwitch path broken; catastrophic-mesh signature)")
+            problems.append(f"{a}->{b}: {link} (NVSwitch path broken; broken-fabric signature)")
         elif link.startswith("NV") and link != expect:
-            problems.append(f"{a}->{b}: {link}, expected {expect} (partial-mesh signature, dead lanes)")
+            problems.append(f"{a}->{b}: {link}, expected {expect} (partial-fabric signature, dead lanes)")
         elif not link.startswith("NV"):
             problems.append(f"{a}->{b}: unrecognized link type {link!r}")
     return problems
